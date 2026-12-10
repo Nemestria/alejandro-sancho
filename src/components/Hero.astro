@@ -1,0 +1,64 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+import HeroField from '../islands/HeroField';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = ui.hero;
+// Letters are split so the pointer aberration can reach them (scripts/heroText.ts).
+// Words stay unbreakable; screen readers get the plain text from the sr-only copy.
+const words = (s: string) => s.split(' ').map((w) => [...w]);
+const lines = [h.h1a[lang], h.h1b[lang]];
+---
+<section class="hero" aria-labelledby="hero-title">
+  <!-- Full-bleed WebGL: sea of ASCII waves; around the pointer it splits chromatically and burns orange. -->
+  <div class="field"><HeroField client:only="react" /></div>
+
+  <div class="wrap content">
+    <p class="label">{h.role[lang]}</p>
+    <h1 id="hero-title" class="h1 title" data-ca>
+      <span class="sr-only">{lines.join(' ')}</span>
+      <span aria-hidden="true">
+        {lines.map((line, li) => (
+          <>
+            {words(line).map((w, i) => <>{i > 0 && ' '}<span class="w">{w.map((c) => <span class="ch">{c}</span>)}</span></>)}
+            {li < lines.length - 1 && <br />}
+          </>
+        ))}
+      </span>
+    </h1>
+    <p class="lead" data-ca data-soft>
+      <span class="sr-only">{h.lead[lang]}</span>
+      <span aria-hidden="true">{words(h.lead[lang]).map((w, i) => <>{i > 0 && ' '}<span class="w">{w.map((c) => <span class="ch">{c}</span>)}</span></>)}</span>
+    </p>
+  </div>
+  <div class="wrap foot">
+    <span class="label">VERTIGO · 2026</span>
+    <span class="label">↓ {h.scroll[lang]}</span>
+  </div>
+</section>
+
+<script>
+  import { initHeroText } from '../scripts/heroText';
+  initHeroText();
+</script>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; }
+  .field { position: absolute; inset: 0; z-index: -1; background: var(--c-fondo); }
+  .content { pointer-events: none; display: grid; gap: var(--s-5); padding-bottom: var(--s-8); }
+  .title { font-size: var(--fs-display); max-width: 12ch; }
+  .lead { color: var(--c-texto); max-width: 34ch; }
+  .foot { display: flex; justify-content: space-between; padding-block: var(--s-5); border-top: var(--filete) solid var(--c-linea); background: color-mix(in oklab, var(--c-fondo) 70%, transparent); }
+
+  .w { display: inline-block; white-space: nowrap; }
+  /* Pointer aberration on the letters: kept small on purpose (the background does the heavy lifting).
+     Orange fringe away from the pointer, grey fringe toward it, and a slight warm shift. */
+  .ch {
+    --ca: 0; --dx: 1; --dy: 0; --amp: 5px;
+    color: color-mix(in oklab, var(--c-texto), var(--c-senal) calc(var(--ca) * 35%));
+    text-shadow:
+      calc(var(--ca) * var(--dx) * var(--amp)) calc(var(--ca) * var(--dy) * var(--amp)) 0 color-mix(in oklab, var(--c-senal) calc(var(--ca) * 90%), transparent),
+      calc(var(--ca) * var(--dx) * var(--amp) * -0.6) calc(var(--ca) * var(--dy) * var(--amp) * -0.6) 0 color-mix(in oklab, var(--tinta-07) calc(var(--ca) * 60%), transparent);
+  }
+  [data-soft] .ch { --amp: 2px; }
+</style>

@@ -1,0 +1,45 @@
+---
+import { ui, LANGS, homeHref, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const home = homeHref(lang);
+const nav = [
+  ['trabajo', ui.nav.trabajo[lang]],
+  ['workflow', ui.nav.workflow[lang]],
+  ['perspectivas', ui.nav.perspectivas[lang]],
+  ['contacto', ui.nav.contacto[lang]],
+] as const;
+---
+<header class="header">
+  <div class="wrap bar">
+    <a class="logo" href={home} aria-label="VERTIGO">
+      <img src="/brand/vertigo_logotipo-oscuro_v01.svg" alt="" width="110" height="18" />
+    </a>
+    <nav aria-label="Principal">
+      <ul class="nav">
+        {nav.map(([id, label]) => <li><a class="label" href={`${home}#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+    <ul class="langs" aria-label="Idioma">
+      {LANGS.map((l) => (
+        <li><a class="label" href={homeHref(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l}</a></li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .header { position: fixed; inset: 0 0 auto; z-index: var(--z-cabecera); border-bottom: var(--filete) solid var(--c-linea); background: color-mix(in oklab, var(--c-fondo) 82%, transparent); backdrop-filter: blur(8px); }
+  .bar { display: flex; align-items: center; gap: var(--s-5); height: var(--s-8); }
+  .logo img { height: var(--s-4); width: auto; }
+  .nav, .langs { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-5); }
+  .nav { margin-left: auto; display: none; }
+  .langs { gap: var(--s-3); margin-left: auto; }
+  .nav a, .langs a { text-decoration: none; transition: color var(--t-rapido) var(--ease); }
+  .nav a:hover, .langs a:hover { color: var(--c-texto); }
+  .langs a[aria-current] { color: var(--c-texto); }
+  @media (min-width: 768px) {
+    .nav { display: flex; }
+    .langs { margin-left: var(--s-6); }
+  }
+</style>

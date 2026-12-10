@@ -1,0 +1,63 @@
+---
+import { ui, perspectivas, type Lang } from '../i18n/ui';
+import PerspectivasGate from '../islands/PerspectivasGate';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const p = ui.persp;
+const doors = perspectivas.map((x) => ({ id: x.id, href: x.href ?? null, label: x.object[lang] }));
+---
+<section id="perspectivas" class="section" aria-labelledby="ps-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="label">{p.kicker[lang]}</p>
+        <h2 id="ps-title" class="h2">{p.title[lang]}</h2>
+      </div>
+      <p class="label desk">{p.desktop[lang]}</p>
+    </div>
+    <p class="lead muted">{p.lead[lang]}</p>
+
+    <!-- Desktop with a fine pointer: one R3F canvas, each perspective is a 3D object you hover and click (buttermax).
+         Everywhere else the 3D bundle is never fetched (PerspectivasGate) and the cards below are the whole UI. -->
+    <div class="scene">
+      <PerspectivasGate client:only="react" doors={doors} />
+    </div>
+
+    <ul class="rules cards">
+      {perspectivas.map((x) => (
+        <li class:list={['card', !x.href && 'off']}>
+          <div class="cover" aria-hidden="true"><span class="label">{x.href ? p.video[lang] : p.soon[lang]}</span></div>
+          <div class="body">
+            <p class="label">{x.object[lang]}</p>
+            <h3 class="h3">{x.name}</h3>
+            <p class="muted">{x.desc[lang]}</p>
+            {x.href && (
+              <a class="label go" href={x.href} target={x.external ? '_blank' : undefined} rel={x.external ? 'noopener' : undefined}>
+                {p.enter[lang]} {x.external ? '↗' : '→'}
+              </a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .lead { margin-bottom: var(--s-7); }
+  .desk { display: none; }
+  .scene { display: none; }
+  .cards { list-style: none; margin: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+  .card { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .card.off { opacity: 0.5; }
+  .cover { aspect-ratio: 16 / 10; display: grid; place-items: center; background: repeating-linear-gradient(45deg, var(--tinta-01) 0 6px, var(--c-fondo) 6px 12px); }
+  .body { padding: var(--s-5); display: grid; gap: var(--s-3); align-content: start; }
+  .body p { margin: 0; }
+  .go { color: var(--c-texto); text-decoration: none; justify-self: start; border-bottom: var(--filete) solid var(--c-senal); padding-bottom: var(--s-1); }
+  @media (min-width: 768px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) and (pointer: fine) {
+    .desk { display: block; }
+    .scene { display: block; height: min(52svh, 520px); border: var(--filete) solid var(--c-linea); border-bottom: 0; }
+    .cover { display: none; }
+  }
+</style>

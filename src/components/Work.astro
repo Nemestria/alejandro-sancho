@@ -1,0 +1,155 @@
+---
+import { getCollection } from 'astro:content';
+import { ui, caseHref, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const cases = (await getCollection('trabajo')).sort((a, b) => a.data.orden - b.data.orden);
+const filters = [
+  ['todo', ui.work.all[lang]], ['3d', '3D'], ['web', 'Web'], ['diseno', lang === 'en' ? 'Design' : lang === 'ca' ? 'Disseny' : 'Diseño'],
+] as const;
+---
+<section id="trabajo" class="section" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="label">{ui.work.kicker[lang]}</p>
+        <h2 id="work-title" class="h2">{ui.work.title[lang]}</h2>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label={ui.work.title[lang]} data-filters>
+      {filters.map(([id, label], i) => (
+        <button type="button" class="label chip" data-filter={id} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>
+      ))}
+    </div>
+    <ul class="cases">
+      {cases.map((c, i) => (
+        <li class="case" data-disciplina={c.data.disciplina}>
+          <!-- Hologram card, after the crt-room HoloCard in the Vértigo palette (cardTilt.ts):
+               volume from glass plates, bloom, moving glare, scanlines, flicker, idle drift,
+               tilt toward the mouse; click / Enter flips it. -->
+          <div class="scene" style={`--delay: ${-(i * 1.37).toFixed(2)}s`}>
+            <div class="card" data-card data-index={i}>
+              <i class="plate" style="--z: -6px"></i>
+              <i class="plate" style="--z: 0px"></i>
+              <i class="plate" style="--z: 6px"></i>
+              <div class="face front">
+                <figure class="media" data-reveal>
+                  {c.data.img
+                    ? <img src={c.data.img} alt="" width="1200" height="750" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+                    : <div class="pending label">{ui.work.soon[lang]}</div>}
+                </figure>
+                <div class="meta">
+                  <p class="label idx">{String(i + 1).padStart(2, '0')}</p>
+                  <h3 class="title">{c.data.title}</h3>
+                  <p class="label">{c.data.tags.join(' · ')}</p>
+                </div>
+                <button type="button" class="flip" data-flip aria-label={`${ui.work.more[lang]} ${c.data.title}`}></button>
+              </div>
+              <div class="face back" inert>
+                <h3 class="title">{c.data.title}</h3>
+                <div class="scroll">
+                  <p class="sum">{c.data.resumen[lang]}</p>
+                  <ul class="tags">{c.data.tags.map((t) => <li class="label tag">{t}</li>)}</ul>
+                </div>
+                <div class="actions">
+                  <a class="label go" href={caseHref(c.id)}>{ui.work.open[lang]} →</a>
+                  <button type="button" class="label chip" data-flip>{ui.work.back[lang]}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="base" aria-hidden="true"></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { initCards } from '../scripts/cardTilt';
+  initCards();
+  // Discipline filter: plain buttons + hidden attribute, no framework needed.
+  const box = document.querySelector<HTMLElement>('[data-filters]');
+  box?.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+    if (!b) return;
+    const f = b.dataset.filter;
+    box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll<HTMLElement>('.case').forEach((c) => {
+      c.hidden = f !== 'todo' && c.dataset.disciplina !== f;
+    });
+  });
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-5); }
+  .chip { background: none; border: var(--filete) solid var(--c-linea); padding: var(--s-2) var(--s-3); cursor: pointer; transition: color var(--t-rapido) var(--ease), border-color var(--t-rapido) var(--ease); }
+  .chip:hover { color: var(--c-texto); }
+  .chip[aria-pressed='true'] { color: var(--c-texto); border-color: var(--c-texto); }
+  /* Real cards, not grid cells: objects with air between them. */
+  .cases { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-7) var(--s-5); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 768px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .cases { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .case { display: grid; justify-items: center; gap: var(--s-4); }
+
+  .scene { --depth: 10px; width: 100%; aspect-ratio: 4 / 5; perspective: 1100px; perspective-origin: 50% 40%; }
+  .card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+  /* The turn eases; the tilt is driven per frame, so it must not carry a transition. */
+  .card.is-turning { transition: transform var(--t-lento) var(--ease); }
+  .face, .plate { position: absolute; inset: 0; }
+
+  /* Glass plates between the faces: volume when the card turns edge-on. */
+  .plate { border: var(--filete) solid var(--c-linea); background: color-mix(in oklab, var(--c-texto) 2%, transparent); transform: translateZ(var(--z)); }
+
+  .face {
+    display: flex; flex-direction: column; overflow: hidden;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: color-mix(in oklab, var(--c-fondo) 78%, transparent);
+    border: var(--filete) solid var(--tinta-07);
+    /* Bloom: soft halo outside, faint wash inside (box-shadow, not filter: filter flattens preserve-3d). */
+    box-shadow:
+      0 0 8px color-mix(in oklab, var(--c-texto) 16%, transparent),
+      0 0 24px color-mix(in oklab, var(--c-texto) 7%, transparent),
+      inset 0 0 16px color-mix(in oklab, var(--c-texto) 6%, transparent);
+    animation: flicker 4.3s steps(1) var(--delay, 0s) infinite;
+    transition: border-color var(--t-medio) var(--ease), box-shadow var(--t-medio) var(--ease);
+  }
+  .front { transform: translateZ(var(--depth)); cursor: pointer; }
+  .back { transform: rotateY(180deg) translateZ(var(--depth)); padding: var(--s-5); gap: var(--s-4); }
+  /* Hover: the signal arrives (one orange per view: the card you are on). */
+  .card:hover .face { border-color: var(--c-senal); box-shadow: 0 0 10px color-mix(in oklab, var(--c-senal) 28%, transparent), 0 0 28px color-mix(in oklab, var(--c-senal) 10%, transparent), inset 0 0 16px color-mix(in oklab, var(--c-senal) 7%, transparent); }
+
+  /* Moving glare (follows the pointer, --gx/--gy from cardTilt.ts) and drifting scanlines. */
+  .face::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 40%), color-mix(in oklab, var(--c-texto) 10%, transparent) 0%, color-mix(in oklab, var(--c-texto) 3%, transparent) 28%, transparent 52%); }
+  .face::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in oklab, var(--c-fondo) 45%, transparent) 2px 3px);
+    animation: scan 1.4s linear infinite; }
+
+  .media { margin: 0; position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--tinta-01); border-bottom: var(--filete) solid var(--c-linea); }
+  .media img { width: 100%; height: 100%; object-fit: cover; object-position: top; animation: jitter 7s steps(1) var(--delay, 0s) infinite; }
+  .pending { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(45deg, var(--tinta-01) 0 6px, var(--c-fondo) 6px 12px); }
+  .meta { display: grid; gap: var(--s-2); padding: var(--s-4); }
+  .idx { color: var(--c-senal); }
+  .title { margin: 0; font-family: var(--f-display); font-weight: var(--w-titular); font-size: var(--fs-h3); letter-spacing: var(--tr-h3); line-height: var(--lh-h3); text-shadow: 0 0 6px color-mix(in oklab, var(--c-texto) 25%, transparent); }
+  .flip { position: absolute; inset: 0; z-index: 3; background: none; border: 0; cursor: pointer; transform: translateZ(1px); }
+  .flip:focus-visible { outline: var(--filete) dashed var(--c-senal); outline-offset: -6px; }
+
+  .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: var(--s-4); scrollbar-width: thin; scrollbar-color: var(--c-linea) transparent; }
+  .sum { margin: 0; color: var(--c-texto); }
+  .tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .tag { border: var(--filete) solid var(--tinta-06); padding: 2px var(--s-2); color: var(--c-texto); }
+  .actions { position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  .go { color: var(--c-texto); text-decoration: none; border-bottom: var(--filete) solid var(--c-senal); padding-bottom: 2px; }
+  .go:hover { color: var(--c-senal); }
+
+  /* The projector: an ellipse of light under the card. */
+  .base { width: 70%; height: 14px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, color-mix(in oklab, var(--c-texto) 26%, transparent) 0%, color-mix(in oklab, var(--c-texto) 8%, transparent) 45%, transparent 72%); }
+
+  @keyframes scan { to { background-position: 0 6px; } }
+  /* Irregular, a bit nervous, but kept shallower than the CRT (this is the showcase, text must stay steady). */
+  @keyframes flicker { 0%, 100% { opacity: 1; } 12% { opacity: 0.9; } 13% { opacity: 1; } 38% { opacity: 0.94; } 39% { opacity: 0.82; } 40% { opacity: 1; } 71% { opacity: 0.9; } 72% { opacity: 1; } 88% { opacity: 0.75; } 89% { opacity: 1; } }
+  @keyframes jitter { 0%, 100% { transform: none; } 38.5% { transform: translateX(-3px); } 39.5% { transform: translateX(2px) skewX(-2deg); } 40.5% { transform: none; } 88.2% { transform: translateX(3px); } 88.8% { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .face, .face::after, .media img { animation: none; } }
+</style>

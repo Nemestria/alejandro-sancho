@@ -1,0 +1,48 @@
+---
+import { ui, timeline, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section class="section" aria-labelledby="tl-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="label">{ui.timeline.kicker[lang]}</p>
+        <h2 id="tl-title" class="h2">{ui.timeline.title[lang]}</h2>
+      </div>
+    </div>
+    <!-- The rail fills with the scroll and the item in view takes the signal (motion.ts). -->
+    <div class="tl" data-timeline>
+    <span class="rail" aria-hidden="true"><span class="fill" data-timeline-fill></span></span>
+    <ol class="items">
+      {timeline.map((it) => (
+        <li class="item" data-timeline-item>
+          <span class="dot" aria-hidden="true"></span>
+          <span class="label when">{it.when}</span>
+          <span class="what">{it.what[lang]}</span>
+          <span class="label where">{it.where}</span>
+        </li>
+      ))}
+    </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tl { position: relative; padding-left: var(--s-7); }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-7); }
+  .rail { position: absolute; left: 5px; top: 6px; bottom: 6px; width: var(--filete); background: var(--c-linea); }
+  .fill { position: absolute; inset: 0; background: var(--c-senal); transform-origin: top; transform: scaleY(1); }
+  .item { position: relative; display: grid; gap: var(--s-1); }
+  .dot { position: absolute; left: calc(-1 * var(--s-7) + 1px); top: 6px; width: 9px; height: 9px; background: var(--c-fondo); border: var(--filete) solid var(--tinta-06); transition: background var(--t-medio) var(--ease), border-color var(--t-medio) var(--ease); }
+  .what { font-family: var(--f-display); font-weight: var(--w-titular); font-size: var(--fs-h3); letter-spacing: var(--tr-h3); line-height: var(--lh-h3); word-spacing: 0; transition: color var(--t-medio) var(--ease); }
+  :global(html.motion) .item.is-active .what { color: var(--c-texto); }
+  .item.is-active .dot { background: var(--c-senal); border-color: var(--c-senal); }
+  .item.is-active .when { color: var(--c-senal); }
+  @media (min-width: 1024px) {
+    .item { grid-template-columns: 12ch minmax(0, 1fr) minmax(0, 18ch); align-items: baseline; gap: var(--s-5); }
+    .where { text-align: right; }
+  }
+  /* Dim the items only when motion.ts runs (html.motion); without JS or with reduced motion all stay readable. */
+  :global(html.motion) .what { color: var(--tinta-06); }
+</style>

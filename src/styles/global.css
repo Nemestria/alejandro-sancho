@@ -1,0 +1,49 @@
+/* Showcase base styles. Every value comes from tokens.css (generated from the brand JSON). */
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+/* Page ground: the moodboard dot grid, fixed to the viewport so content slides over one plane.
+   Opaque cells (1 px rules, steps) repaint the same fixed grid, so it stays continuous. */
+:root { --fondo: radial-gradient(circle, var(--fondo-punto-color) var(--fondo-punto), transparent calc(var(--fondo-punto) + 0.2px)) 0 0 / var(--fondo-paso) var(--fondo-paso) fixed, var(--c-fondo); }
+html { background: var(--c-fondo); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+html.is-loading { overflow: hidden; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--c-texto);
+  font: 400 var(--fs-texto) / var(--lh-texto) var(--f-texto);
+  word-spacing: var(--ws-texto);
+  -webkit-font-smoothing: antialiased;
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--c-senal); outline-offset: 3px; }
+::selection { background: var(--c-senal); color: var(--c-fondo); }
+
+.skip { position: absolute; left: var(--margen); top: -100px; z-index: var(--z-carga); background: var(--c-texto); color: var(--c-fondo); padding: var(--s-2) var(--s-3); }
+.skip:focus { top: var(--s-3); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Type roles: Geist shows, Office Code Pro reads. Hierarchy by size, one weight (600). */
+.h1, .h2, .h3 { font-family: var(--f-display); font-weight: var(--w-titular); word-spacing: 0; margin: 0; }
+.h1 { font-size: var(--fs-h1); letter-spacing: var(--tr-h1); line-height: var(--lh-h1); }
+.h2 { font-size: var(--fs-h2); letter-spacing: var(--tr-h2); line-height: var(--lh-h2); }
+.h3 { font-size: var(--fs-h3); letter-spacing: var(--tr-h3); line-height: var(--lh-h3); }
+.label { font-family: var(--f-texto); font-weight: var(--w-etiqueta); font-size: var(--fs-etiqueta); letter-spacing: var(--tr-etiqueta); text-transform: uppercase; line-height: 1.3; color: var(--c-texto-suave); word-spacing: 0; }
+.lead { font-size: var(--fs-texto-grande); max-width: var(--texto-max); margin: 0; }
+.muted { color: var(--c-texto-suave); }
+.signal { color: var(--c-senal); }
+
+/* Layout */
+.wrap { width: 100%; max-width: var(--ancho-max); margin-inline: auto; padding-inline: var(--margen); }
+.section { padding-block: var(--s-9) var(--s-8); border-top: var(--filete) solid var(--c-linea); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-7); }
+/* 1 px rule grid: the gap IS the line (basement). */
+.rules { display: grid; gap: var(--filete); background: var(--c-linea); border: var(--filete) solid var(--c-linea); }
+.rules > * { background: var(--fondo); min-width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }
+}

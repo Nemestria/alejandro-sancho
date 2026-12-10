@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Work from './Work.astro';
+import Workflow from './Workflow.astro';
+import Skills from './Skills.astro';
+import Timeline from './Timeline.astro';
+import Perspectivas from './Perspectivas.astro';
+import Contact from './Contact.astro';
+import type { Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+  <Header lang={lang} />
+  <main id="main">
+    <Hero lang={lang} />
+    <Work lang={lang} />
+    <Workflow lang={lang} />
+    <Skills lang={lang} />
+    <Timeline lang={lang} />
+    <Perspectivas lang={lang} />
+    <Contact lang={lang} />
+  </main>
+</Base>

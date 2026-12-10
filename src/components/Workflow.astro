@@ -1,0 +1,52 @@
+---
+import { ui, workflows, type Lang } from '../i18n/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<section id="workflow" class="section wf" aria-labelledby="wf-title" data-pin>
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="label">{ui.workflow.kicker[lang]}</p>
+        <h2 id="wf-title" class="h2">{ui.workflow.title[lang]}</h2>
+      </div>
+    </div>
+  </div>
+  <!-- Desktop: this track is pinned and slides horizontally with the scroll (motion.ts). Mobile: a plain vertical stack. -->
+  <div class="track" data-track>
+    {workflows.map((w) => (
+      <article class="flow">
+        <h3 class="h3">{w.title[lang]}</h3>
+        <ol class="steps">
+          {w.steps.map((s, i) => (
+            <li class="step">
+              <span class="label n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="name">{s[lang]}</span>
+            </li>
+          ))}
+        </ol>
+      </article>
+    ))}
+    <article class="flow ai">
+      <p class="h3">{ui.workflow.ai[lang]}</p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .track { display: grid; gap: var(--s-5); padding-inline: var(--margen); max-width: var(--ancho-max); margin-inline: auto; }
+  .flow { border: var(--filete) solid var(--c-linea); padding: var(--s-5); display: grid; gap: var(--s-5); align-content: start; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--filete); background: var(--c-linea); }
+  .step { background: var(--fondo); display: flex; gap: var(--s-4); align-items: baseline; padding: var(--s-3) 0; }
+  .n { color: var(--c-senal); }
+  .name { font-size: var(--fs-texto-grande); }
+  .ai { align-content: end; }
+  .ai .h3 { color: var(--c-texto-suave); }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .wf { overflow: hidden; }
+    .track { display: flex; width: max-content; max-width: none; margin: 0; gap: var(--s-5); }
+    .flow { width: min(46vw, 640px); min-height: 56svh; }
+    .steps { gap: var(--filete); }
+  }
+</style>

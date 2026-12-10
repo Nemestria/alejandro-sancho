@@ -1,0 +1,43 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+import { ui, LANGS, homeHref, type Lang } from '../i18n/ui';
+import Loader from '../components/Loader.astro';
+
+interface Props { lang: Lang; title?: string; description?: string; path?: string }
+const { lang, title = ui.metaTitle[lang], description = ui.metaDesc[lang], path = homeHref(lang) } = Astro.props;
+const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={site + path} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={site + homeHref(l)} />)}
+    <link rel="icon" type="image/svg+xml" href="/brand/vertigo_favicon_v01.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/vertigo_favicon-32_v01.png" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <!-- Loader on: set before first paint so the page never flashes under it (no JS = no loader). -->
+    <script is:inline>document.documentElement.classList.add('is-loading')</script>
+    <link rel="preload" href="/fonts/office-code-pro_regular.otf" as="font" type="font/otf" crossorigin />
+  </head>
+  <body>
+    <Loader lang={lang} />
+    <a class="skip" href="#main">{ui.skip[lang]}</a>
+    <slot />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      import { initPixelReveal } from '../scripts/pixelReveal';
+      import { initLoader } from '../scripts/loader';
+      initLoader();
+      initMotion();
+      initPixelReveal();
+    </script>
+  </body>
+</html>
