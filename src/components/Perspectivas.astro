@@ -25,12 +25,12 @@ const doors = perspectivas.map((x) => ({ id: x.id, href: x.href ?? null, label: 
 
     <ul class="rules cards">
       {perspectivas.map((x) => (
-        <li class:list={['card', !x.href && 'off']}>
+        <li class:list={['card', !x.href && 'off']} data-glitch-host>
           <div class="cover" aria-hidden="true"><span class="label">{x.href ? p.video[lang] : p.soon[lang]}</span></div>
           <div class="body">
-            <p class="label">{x.object[lang]}</p>
-            <h3 class="h3">{x.name}</h3>
-            <p class="muted">{x.desc[lang]}</p>
+            <p class="label meta">{x.object[lang]}{x.tag && <span class="tag">{x.tag[lang]}</span>}</p>
+            <h3 class="h3"><span class="sr-only">{x.name[lang]}</span><span class="glitch" aria-hidden="true" data-glitch>{x.name[lang]}</span></h3>
+            {x.desc[lang] && <p class="muted">{x.desc[lang]}</p>}
             {x.href && (
               <a class="label go" href={x.href} target={x.external ? '_blank' : undefined} rel={x.external ? 'noopener' : undefined}>
                 {p.enter[lang]} {x.external ? '↗' : '→'}
@@ -43,7 +43,17 @@ const doors = perspectivas.map((x) => ({ id: x.id, href: x.href ?? null, label: 
   </div>
 </section>
 
+<script>
+  import { initGlitch } from '../scripts/glitch';
+  initGlitch();
+</script>
+
 <style>
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+  /* Archive stamp: outlined, like the work filters, so it reads as a status and not a button. */
+  .tag { border: var(--filete) solid var(--c-linea); padding: 2px var(--s-2); color: var(--c-texto-suave); }
+  /* While glitching: the same chromatic split as the hero letters (orange one way, grey the other). */
+  .glitch.is-glitching { text-shadow: 3px 0 0 color-mix(in oklab, var(--c-senal) 85%, transparent), -2px 0 0 color-mix(in oklab, var(--tinta-07) 60%, transparent); }
   .lead { margin-bottom: var(--s-7); }
   .desk { display: none; }
   .scene { display: none; }

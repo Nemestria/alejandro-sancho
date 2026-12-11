@@ -4,51 +4,69 @@ import HeroField from '../islands/HeroField';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const h = ui.hero;
-// Letters are split so the pointer aberration can reach them (scripts/heroText.ts).
-// Words stay unbreakable; screen readers get the plain text from the sr-only copy.
+// Letters of the fixed part are split so the pointer aberration can reach them (scripts/heroText.ts).
 const words = (s: string) => s.split(' ').map((w) => [...w]);
-const lines = [h.h1a[lang], h.h1b[lang]];
+const endings = h.endings[lang];
 ---
 <section class="hero" aria-labelledby="hero-title">
   <!-- Full-bleed WebGL: sea of ASCII waves; around the pointer it splits chromatically and burns orange. -->
   <div class="field"><HeroField client:only="react" /></div>
+  <h1 id="hero-title" class="sr-only">{h.h1[lang]}</h1>
+
+  <!-- No headline (user, 2026-12-11): the brand V floats in the middle of the sea. Same size and place
+       as the V the loader assembles, so when the loader fades the mark simply stays. -->
+  <div class="mark" aria-hidden="true">
+    <img src="/brand/vertigo_isotipo-oscuro_v01.svg" alt="" width="201" height="141" />
+  </div>
 
   <div class="wrap content">
-    <p class="label">{h.role[lang]}</p>
-    <h1 id="hero-title" class="h1 title" data-ca>
-      <span class="sr-only">{lines.join(' ')}</span>
-      <span aria-hidden="true">
-        {lines.map((line, li) => (
-          <>
-            {words(line).map((w, i) => <>{i > 0 && ' '}<span class="w">{w.map((c) => <span class="ch">{c}</span>)}</span></>)}
-            {li < lines.length - 1 && <br />}
-          </>
-        ))}
-      </span>
-    </h1>
-    <p class="lead" data-ca data-soft>
-      <span class="sr-only">{h.lead[lang]}</span>
-      <span aria-hidden="true">{words(h.lead[lang]).map((w, i) => <>{i > 0 && ' '}<span class="w">{w.map((c) => <span class="ch">{c}</span>)}</span></>)}</span>
+    <!-- Console line: prompt, fixed intro, the call to action and an ending that types and rotates (typer.ts). -->
+    <!-- Screen readers hear one fixed sentence (sr-only parts + the real link); the split and typed parts are hidden from them. -->
+    <p class="console">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <span class="sr-only">{h.intro[lang]}</span>
+      <span aria-hidden="true" data-ca data-soft>{words(h.intro[lang]).map((w, i) => <>{i > 0 && ' '}<span class="w">{w.map((c) => <span class="ch">{c}</span>)}</span></>)}</span>
+      {' '}<a class="cta" href="#contacto">{h.cta[lang]}</a>{' '}
+      <span class="sr-only">{endings[0]}</span>
+      <span class="typed" aria-hidden="true" data-typer={JSON.stringify(endings)}>{endings[0]}</span><span class="caret" aria-hidden="true"></span>
     </p>
-  </div>
-  <div class="wrap foot">
-    <span class="label">VERTIGO · 2026</span>
-    <span class="label">↓ {h.scroll[lang]}</span>
   </div>
 </section>
 
 <script>
   import { initHeroText } from '../scripts/heroText';
+  import { initTyper } from '../scripts/typer';
   initHeroText();
+  initTyper();
 </script>
 
 <style>
   .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; }
   .field { position: absolute; inset: 0; z-index: -1; background: var(--c-fondo); }
-  .content { pointer-events: none; display: grid; gap: var(--s-5); padding-bottom: var(--s-8); }
-  .title { font-size: var(--fs-display); max-width: 12ch; }
-  .lead { color: var(--c-texto); max-width: 34ch; }
-  .foot { display: flex; justify-content: space-between; padding-block: var(--s-5); border-top: var(--filete) solid var(--c-linea); background: color-mix(in oklab, var(--c-fondo) 70%, transparent); }
+
+  .mark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .mark img { width: 201px; height: auto; translate: 3% -2%; filter: drop-shadow(0 0 var(--s-6) var(--c-fondo)); }
+  @media (max-width: 480px) { .mark img { width: 171px; } }
+
+  .content { pointer-events: none; padding-bottom: var(--s-8); }
+  /* Console: the text face at reading size, on a dark plate so it holds over the moving sea. */
+  .console {
+    pointer-events: auto; margin: 0; max-width: 46ch; padding: var(--s-4) var(--s-5);
+    background: color-mix(in oklab, var(--c-fondo) 78%, transparent); border: var(--filete) solid var(--c-linea);
+    font-size: var(--fs-texto-grande); line-height: 1.5; color: var(--c-texto);
+    /* Room for the longest ending, so the plate never grows or shrinks while it types (no layout shift). */
+    min-height: calc(3lh + 2 * var(--s-4));
+  }
+  @media (max-width: 600px) { .console { min-height: calc(5lh + 2 * var(--s-4)); } }
+  .prompt { color: var(--c-senal); margin-right: 1ch; }
+  .cta { color: var(--c-senal); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: var(--filete); }
+  .cta:hover { color: var(--c-texto); }
+  .typed { color: var(--c-texto); }
+  /* Block caret, blinking like a terminal; steady with reduced motion. The negative right margin
+     gives it zero advance, so it never wraps onto a line of its own. */
+  .caret { display: inline-block; width: 0.6em; height: 1.1em; margin-left: 2px; margin-right: -0.6em; vertical-align: -0.18em; background: var(--c-senal); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
 
   .w { display: inline-block; white-space: nowrap; }
   /* Pointer aberration on the letters: kept small on purpose (the background does the heavy lifting).

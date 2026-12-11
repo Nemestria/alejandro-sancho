@@ -1,5 +1,6 @@
 ---
-import { ui, skills, type Lang } from '../i18n/ui';
+import { ui, skills, TOOLS, type Lang } from '../i18n/ui';
+import ToolIcon from './ToolIcon.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
@@ -11,12 +12,26 @@ const { lang } = Astro.props;
         <h2 id="sk-title" class="h2">{ui.skills.title[lang]}</h2>
       </div>
     </div>
-    <!-- Instrument table: no level bars or invented percentages; the work is the proof. -->
+    <!-- Instrument table: logo + name + what it's for. No level bars or invented percentages; the work is the proof.
+         Logos in one ink (tinta) so 20 brands read as one system; the row takes the signal on hover. -->
     <div class="rules cols">
       {skills.map((s) => (
         <div class="col">
           <p class="label">{s.area[lang]}</p>
-          <ul>{s.items.map((it) => <li>{it}</li>)}</ul>
+          <ul>
+            {s.items.map((id) => {
+              const t = TOOLS[id];
+              return (
+                <li class="tool" title={t.mono ? ui.skills.provisional[lang] : undefined}>
+                  <ToolIcon id={id} size={28} />
+                  <span class="txt">
+                    <span class="name">{t.name}</span>
+                    <span class="label use">{t.use[lang]}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ))}
     </div>
@@ -25,7 +40,12 @@ const { lang } = Astro.props;
 
 <style>
   .cols { grid-template-columns: minmax(0, 1fr); }
-  .col { padding: var(--s-5); display: grid; gap: var(--s-4); align-content: start; }
-  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font-size: var(--fs-texto-grande); }
+  .col { padding: var(--s-5); display: grid; gap: var(--s-5); align-content: start; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+  .tool { display: flex; align-items: center; gap: var(--s-4); color: var(--tinta-07); transition: color var(--t-rapido) var(--ease); }
+  .tool:hover { color: var(--c-senal); }
+  .txt { display: grid; gap: 2px; min-width: 0; }
+  .name { font-size: var(--fs-texto-grande); color: var(--c-texto); line-height: 1.2; }
+  .use { line-height: 1.3; }
   @media (min-width: 768px) { .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

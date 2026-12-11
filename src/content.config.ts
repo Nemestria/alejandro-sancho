@@ -15,6 +15,8 @@ const trabajo = defineCollection({
     url: z.string().url().optional(),
     // Hidden from the site (card and case page) until it has real material.
     oculto: z.boolean().default(false),
+    // Tool keys from i18n/ui.ts TOOLS, shown as logos on the card.
+    tools: z.array(z.string()).optional(),
     resumen: tri,
   }),
 });

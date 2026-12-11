@@ -2,14 +2,48 @@
 import { ui, links, type Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-// No form: a mail link needs no server and collects no data (lámina 15).
+const c = ui.contact;
+const f = c.form;
+const titles = c.titles[lang];
 const email = 'asanchomarmol@gmail.com';
 ---
 <section id="contacto" class="section" aria-labelledby="ct-title">
-  <div class="wrap">
-    <p class="label">{ui.contact.kicker[lang]}</p>
-    <h2 id="ct-title" class="h2">{ui.contact.title[lang]}</h2>
-    <p class="mail"><a class="h3" href={`mailto:${email}`}>{email}</a></p>
+  <div class="wrap grid">
+    <div class="intro">
+      <p class="label">{c.kicker[lang]}</p>
+      <!-- Title types and erases like a console, rotating the questions (typer.ts); readers get the first one. -->
+      <h2 id="ct-title" class="h2 title">
+        <span class="sr-only">{titles[0]}</span>
+        <span aria-hidden="true"><span data-typer={JSON.stringify(titles)}>{titles[0]}</span><span class="caret"></span></span>
+      </h2>
+      <p class="lead muted">{c.lead[lang]}</p>
+      <p class="mail"><a class="label" href={`mailto:${email}`}>{email}</a></p>
+    </div>
+
+    <!-- Own form (user, 2026-12-11): posts to the Vercel function api/contact.js, which emails it with Resend.
+         Nothing is stored. Without JS it still posts and the function answers with a plain page.
+         "website" is a honeypot: people never see it, bots fill it. -->
+    <form class="form" method="post" action="/api/contact" data-contact>
+      <input type="hidden" name="lang" value={lang} />
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <label class="field">
+        <span class="label">{f.name[lang]}</span>
+        <input name="name" required maxlength="120" autocomplete="name" />
+      </label>
+      <label class="field">
+        <span class="label">{f.email[lang]}</span>
+        <input name="email" type="email" required maxlength="200" autocomplete="email" />
+      </label>
+      <label class="field">
+        <span class="label">{f.message[lang]}</span>
+        <textarea name="message" required rows="4" maxlength="5000"></textarea>
+      </label>
+      <p class="label privacy">{f.privacy[lang]}</p>
+      <div class="actions">
+        <button type="submit" class="label send" data-send>{f.send[lang]} →</button>
+        <p class="status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
   </div>
 </section>
 <footer class="footer">
@@ -18,13 +52,73 @@ const email = 'asanchomarmol@gmail.com';
     <ul class="links">
       {links.map((l) => <li><a class="label" href={l.href} rel="noopener" target="_blank">{l.label}</a></li>)}
     </ul>
-    <p class="label">{ui.footer.draft[lang]} · 2026</p>
+    <p class="label">{ui.footer.copy}</p>
   </div>
 </footer>
 
+<script define:vars={{ msg: { sending: f.sending[lang], ok: f.ok[lang], error: f.error[lang], send: f.send[lang] }, email }}>
+  // Progressive enhancement: send without leaving the page and say how it went.
+  const form = document.querySelector('[data-contact]');
+  const status = form?.querySelector('[data-status]');
+  const btn = form?.querySelector('[data-send]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = msg.sending;
+    status.textContent = '';
+    try {
+      const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset();
+      status.textContent = msg.ok;
+      status.dataset.state = 'ok';
+    } catch {
+      status.textContent = `${msg.error} ${email}`;
+      status.dataset.state = 'error';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = `${msg.send} →`;
+    }
+  });
+</script>
+
+<script>
+  import { initTyper } from '../scripts/typer';
+  initTyper();
+</script>
+
 <style>
-  .mail { margin: var(--s-6) 0 0; }
-  .mail a { text-decoration: none; border-bottom: var(--filete) solid var(--c-senal); }
+  .grid { display: grid; gap: var(--s-7); }
+  .intro { display: grid; gap: var(--s-4); align-content: start; }
+  .intro p { margin: 0; }
+  /* Reserve two lines so the rotating questions never push the layout. */
+  .title { min-height: calc(var(--lh-h2) * 2em); }
+  .caret { display: inline-block; width: 0.5em; height: 0.85em; margin-left: 0.06em; margin-right: -0.56em; vertical-align: -0.05em; background: var(--c-senal); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+  .mail a { color: var(--c-texto); text-decoration: none; border-bottom: var(--filete) solid var(--c-senal); padding-bottom: var(--s-1); }
+
+  .form { display: grid; gap: var(--s-4); align-content: start; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .field { display: grid; gap: var(--s-2); }
+  input, textarea {
+    font: inherit; font-size: var(--fs-texto-grande); color: var(--c-texto); background: var(--fondo);
+    border: var(--filete) solid var(--c-linea); border-radius: 0; padding: var(--s-3) var(--s-4); width: 100%;
+    transition: border-color var(--t-rapido) var(--ease);
+  }
+  textarea { resize: vertical; min-height: 5lh; }
+  input:hover, textarea:hover { border-color: var(--tinta-05); }
+  input:focus-visible, textarea:focus-visible { outline: none; border-color: var(--c-senal); }
+  .privacy { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .actions p { margin: 0; }
+  .send { min-height: 44px; padding: 0 var(--s-5); color: var(--c-fondo); background: var(--c-texto); border: 0; cursor: pointer; transition: background var(--t-rapido) var(--ease); }
+  .send:hover, .send:focus-visible { background: var(--c-senal); }
+  .send:disabled { opacity: 0.6; cursor: progress; }
+  .status[data-state='ok'] { color: var(--c-texto); }
+  .status[data-state='error'] { color: var(--c-senal); }
+  @media (min-width: 1024px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-8); } }
+
   .footer { border-top: var(--filete) solid var(--c-linea); padding-block: var(--s-6); }
   .row { display: grid; gap: var(--s-5); align-items: center; }
   .row img { height: var(--s-4); width: auto; }

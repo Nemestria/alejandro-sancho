@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import { ui, caseHref, type Lang } from '../i18n/ui';
+import { ui, caseHref, TOOLS, type Lang } from '../i18n/ui';
+import ToolIcon from './ToolIcon.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const cases = (await getCollection('trabajo', (c) => !c.data.oculto)).sort((a, b) => a.data.orden - b.data.orden);
@@ -42,6 +43,11 @@ const filters = [
                   <p class="label idx">{String(i + 1).padStart(2, '0')}</p>
                   <h3 class="title">{c.data.title}</h3>
                   <p class="label">{c.data.tags.join(' · ')}</p>
+                  {c.data.tools && (
+                    <ul class="tools" aria-label="Software">
+                      {c.data.tools.map((id) => <li title={TOOLS[id]?.name}><ToolIcon id={id} size={20} /><span class="sr-only">{TOOLS[id]?.name}</span></li>)}
+                    </ul>
+                  )}
                 </div>
                 <button type="button" class="flip" data-flip aria-label={`${ui.work.more[lang]} ${c.data.title}`}></button>
               </div>
@@ -82,6 +88,7 @@ const filters = [
 </script>
 
 <style>
+  .tools { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3); color: var(--tinta-07); }
   .filters { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-5); }
   .chip { background: none; border: var(--filete) solid var(--c-linea); padding: var(--s-2) var(--s-3); cursor: pointer; transition: color var(--t-rapido) var(--ease), border-color var(--t-rapido) var(--ease); }
   .chip:hover { color: var(--c-texto); }

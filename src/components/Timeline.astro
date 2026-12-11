@@ -20,7 +20,9 @@ const { lang } = Astro.props;
           <span class="dot" aria-hidden="true"></span>
           <span class="label when">{it.when}</span>
           <span class="what">{it.what[lang]}</span>
-          <span class="label where">{it.where}</span>
+          {it.url
+            ? <a class="label where link" href={it.url} target="_blank" rel="noopener">{it.where} ↗</a>
+            : <span class="label where">{it.where}</span>}
         </li>
       ))}
     </ol>
@@ -39,6 +41,8 @@ const { lang } = Astro.props;
   :global(html.motion) .item.is-active .what { color: var(--c-texto); }
   .item.is-active .dot { background: var(--c-senal); border-color: var(--c-senal); }
   .item.is-active .when { color: var(--c-senal); }
+  .link { text-decoration: none; transition: color var(--t-rapido) var(--ease); }
+  .link:hover, .link:focus-visible { color: var(--c-senal); }
   @media (min-width: 1024px) {
     .item { grid-template-columns: 12ch minmax(0, 1fr) minmax(0, 18ch); align-items: baseline; gap: var(--s-5); }
     .where { text-align: right; }

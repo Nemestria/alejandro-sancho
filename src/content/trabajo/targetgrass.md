@@ -6,8 +6,8 @@ tags: [Web, Astro, B2B]
 img: /projects/targetgrass.webp
 url: https://www.targetgrass.com
 resumen:
-  es: Web B2B hecha desde cero, diseño y código, para una marca que vende solo a instaladores.
-  en: B2B website built from scratch, design and code, for a brand that sells only to installers.
-  ca: Web B2B feta des de zero, disseny i codi, per a una marca que ven només a instal·ladors.
+  es: "Marca de césped que buscaba una web rápida, simple y sencilla. Construida de forma estática con Astro, con la identidad de marca construida desde cero."
+  en: "A turf brand that wanted a fast, simple, no-fuss website. Built static with Astro, with the brand identity built from scratch."
+  ca: "Marca de gespa que buscava una web ràpida, simple i senzilla. Construïda de forma estàtica amb Astro, amb la identitat de marca construïda des de zero."
 ---
 Caso en preparación.

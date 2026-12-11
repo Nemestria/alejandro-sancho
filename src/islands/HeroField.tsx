@@ -20,7 +20,7 @@ uniform vec2 uRes; uniform float uTime; uniform float uCell; uniform float uDpr;
 uniform vec3 uTrail[${TRAIL}];   // xy = pixel position, z = birth time (<0 = empty)
 uniform sampler2D uGlyphs; uniform float uGlyphCount; uniform float uMode;
 uniform vec3 uInkLo; uniform vec3 uInkHi; uniform vec3 uSignal;
-uniform vec2 uCalm; uniform float uCalmR; uniform float uCalmBand; // quiet area under the headline
+uniform vec2 uCalm; uniform float uCalmR; uniform float uCalmBand; // quiet area around the centre mark
 
 float bayer2(vec2 a){ a = floor(a); return fract(a.x*0.5 + a.y*a.y*0.75); }
 float bayer4(vec2 a){ return bayer2(0.5*a)*0.25 + bayer2(a); }
@@ -76,7 +76,7 @@ void main(){
   float v = smoothstep(0.42, 0.98, crest) + 0.7 * abs(rip);
   v *= mix(0.25, 1.0, smoothstep(0.92, 0.55, uv.y));                 // haze toward the horizon
   float calmD = mix(distance(uv, uCalm), uv.y, uCalmBand);
-  v *= mix(0.14, 1.0, smoothstep(0.05, uCalmR, calmD));               // calm under the headline
+  v *= mix(0.14, 1.0, smoothstep(0.05, uCalmR, calmD));               // calm around the mark
   v = clamp(v + 0.6 * echo, 0.0, 1.0);                                // the echo ignores the calm
 
   float on;
@@ -141,7 +141,8 @@ function Pipeline({ mode, still }: { mode: number; still: boolean }) {
       uRes: { value: new THREE.Vector2() }, uTime: { value: 0 }, uCell: { value: cell }, uDpr: { value: dpr },
       uTrail: { value: trail.current }, uGlyphs: { value: glyphs }, uGlyphCount: { value: RAMP.length }, uMode: { value: mode },
       uInkLo: { value: lin('--tinta-04') }, uInkHi: { value: lin('--tinta-08') }, uSignal: { value: lin('--c-senal') },
-      uCalm: { value: new THREE.Vector2(phone ? 0.35 : 0.22, phone ? 0.22 : 0.3) }, uCalmR: { value: phone ? 0.66 : 0.55 }, uCalmBand: { value: phone ? 1 : 0 },
+      // Quiet pool around the brand V in the centre (the headline is gone, user 2026-12-11); the console line has its own plate.
+      uCalm: { value: new THREE.Vector2(0.5, 0.5) }, uCalmR: { value: phone ? 0.3 : 0.2 }, uCalmBand: { value: 0 },
     },
   }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const aberrMat = useMemo(() => new THREE.ShaderMaterial({

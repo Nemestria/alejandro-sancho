@@ -1,0 +1,27 @@
+---
+// One tool mark in a single ink (currentColor): the official logo from Simple Icons when there is one,
+// otherwise a PROVISIONAL monogram tile until the user draws that logo (user, 2026-12-11).
+import { ICONS } from '../i18n/icons';
+import { TOOLS } from '../i18n/ui';
+interface Props { id: string; size?: number; class?: string }
+const { id, size = 24, class: cls } = Astro.props;
+const tool = TOOLS[id];
+const icon = tool?.icon ? ICONS[tool.icon] : undefined;
+---
+{icon ? (
+  <svg class:list={['tool-icon', cls]} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" focusable="false">
+    <path d={icon.path} fill="currentColor" />
+  </svg>
+) : (
+  <span class:list={['tool-icon', 'mono', cls]} style={`--size: ${size}px`} aria-hidden="true" data-provisional>{tool?.mono ?? '?'}</span>
+)}
+
+<style>
+  .tool-icon { flex: none; display: inline-block; }
+  /* Monogram: the same footprint as a logo, drawn as a 1 px instrument tile in the text face. */
+  .mono {
+    width: var(--size); height: var(--size); display: inline-grid; place-items: center;
+    border: var(--filete) solid currentColor; font-family: var(--f-texto); font-weight: var(--w-etiqueta);
+    font-size: calc(var(--size) * 0.36); letter-spacing: 0; line-height: 1; text-transform: none;
+  }
+</style>
