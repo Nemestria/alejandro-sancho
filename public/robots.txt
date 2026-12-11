@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alejandro-sancho.vercel.app/sitemap.xml
+Sitemap: https://soyvertigo.vercel.app/sitemap.xml

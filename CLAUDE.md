@@ -48,4 +48,4 @@ Two levels in one site:
 ## Rules
 - Check every showcase change at 390 / 768 / 1280 px.
 - Respect `prefers-reduced-motion`; on phones cap DPR, render 3D only when on screen.
-- Never push or deploy without the user's OK. Vercel project must switch its framework preset to Astro before the next deploy (output is still `dist/`).
+- Never push or deploy without the user's OK. Vercel project `alejandro-sancho` (preset Astro since 2026-12-11) serves **soyvertigo.vercel.app**; alejandro-sancho.vercel.app 308-redirects there. Env vars: `CONTACT_TO` set; `RESEND_API_KEY` is the user's to add.

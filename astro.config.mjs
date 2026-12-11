@@ -5,7 +5,7 @@ import react from '@astrojs/react';
 // Static site: the portfolio pages are plain HTML; 3D and heavy apps are
 // React islands (or, for universes, whole-page React apps) loaded per page.
 export default defineConfig({
-  site: 'https://alejandro-sancho.vercel.app',
+  site: 'https://soyvertigo.vercel.app',
   integrations: [react()],
   // 4321 is taken by the Vértigo review panel (always on).
   server: { port: 4330 },
