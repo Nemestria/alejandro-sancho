@@ -5,7 +5,7 @@ import Header from '../../components/Header.astro';
 import { caseHref } from '../../i18n/ui';
 
 export async function getStaticPaths() {
-  const cases = await getCollection('trabajo');
+  const cases = await getCollection('trabajo', (c) => !c.data.oculto);
   return cases.map((c) => ({ params: { slug: c.id }, props: { c } }));
 }
 const { c } = Astro.props;
@@ -19,7 +19,7 @@ const { Content } = await render(c);
     <h1 class="h1">{c.data.title}</h1>
     <p class="lead muted">{c.data.resumen.es}</p>
     {c.data.img && (
-      <figure class="media" data-reveal><img src={c.data.img} alt="" width="1200" height="750" /></figure>
+      <figure class="media" data-reveal><img src={c.data.img} alt={`Captura de ${c.data.title}`} width="1200" height="750" /></figure>
     )}
     <div class="body"><Content /></div>
     {c.data.url && <p><a class="label" href={c.data.url} target="_blank" rel="noopener">{c.data.url.replace(/^https?:\/\//, '')} ↗</a></p>}

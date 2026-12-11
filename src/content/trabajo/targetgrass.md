@@ -3,7 +3,7 @@ title: TargetGrass
 orden: 3
 disciplina: web
 tags: [Web, Astro, B2B]
-img: /projects/targetgrass.jpg
+img: /projects/targetgrass.webp
 url: https://www.targetgrass.com
 resumen:
   es: Web B2B hecha desde cero, diseño y código, para una marca que vende solo a instaladores.

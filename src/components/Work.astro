@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { ui, caseHref, type Lang } from '../i18n/ui';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const cases = (await getCollection('trabajo')).sort((a, b) => a.data.orden - b.data.orden);
+const cases = (await getCollection('trabajo', (c) => !c.data.oculto)).sort((a, b) => a.data.orden - b.data.orden);
 const filters = [
   ['todo', ui.work.all[lang]], ['3d', '3D'], ['web', 'Web'], ['diseno', lang === 'en' ? 'Design' : lang === 'ca' ? 'Disseny' : 'Diseño'],
 ] as const;

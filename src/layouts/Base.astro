@@ -7,6 +7,7 @@ import Loader from '../components/Loader.astro';
 interface Props { lang: Lang; title?: string; description?: string; path?: string }
 const { lang, title = ui.metaTitle[lang], description = ui.metaDesc[lang], path = homeHref(lang) } = Astro.props;
 const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
+const OG_LOCALE: Record<Lang, string> = { es: 'es_ES', en: 'en_GB', ca: 'ca_ES' };
 ---
 <!doctype html>
 <html lang={lang}>
@@ -16,13 +17,24 @@ const site = Astro.site?.toString().replace(/\/$/, '') ?? '';
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={site + path} />
-    {LANGS.map((l) => <link rel="alternate" hreflang={l} href={site + homeHref(l)} />)}
+    {/* Language alternates exist only for the home (cases are Spanish-only for now). */}
+    {path === homeHref(lang) && LANGS.map((l) => <link rel="alternate" hreflang={l} href={site + homeHref(l)} />)}
     <link rel="icon" type="image/svg+xml" href="/brand/vertigo_favicon_v01.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/vertigo_favicon-32_v01.png" />
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VERTIGO" />
+    <meta property="og:url" content={site + path} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <!-- Share card: a frame of the real hero (ASCII sea + headline), rendered from the site itself. -->
+    <meta property="og:image" content={`${site}/brand/vertigo_og_v01.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ui.metaTitle[lang]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
     <!-- Loader on: set before first paint so the page never flashes under it (no JS = no loader). -->
     <script is:inline>document.documentElement.classList.add('is-loading')</script>
     <link rel="preload" href="/fonts/office-code-pro_regular.otf" as="font" type="font/otf" crossorigin />

@@ -14,11 +14,14 @@ Two levels in one site:
 ## Layout
 - `src/pages/` — routes: `index.astro` (es), `en/`, `ca/` → `components/Home.astro`; `trabajo/[slug].astro` (case studies from `src/content/trabajo/*.md`, Spanish first).
 - `src/components/` — showcase sections. `src/islands/` — React/R3F islands (client:only). `src/scripts/` — motion (GSAP + Lenis), pixel reveal (Bayer), heroText (pointer aberration on the headline letters).
-- `src/i18n/ui.ts` — all showcase copy in ES/EN/CA (DRAFT until the user rewrites it).
+- `src/i18n/ui.ts` — all showcase copy in ES/EN/CA (DRAFT until the user rewrites it; proposal for him to edit: `../vertigo-stuff/.auto/marca/textos_portfolio_2026-12-11.md`).
 - `src/islands/HeroField.tsx` — the hero: full-bleed WebGL sea of pixelated waves drawn in ASCII (default; `?fondo=dither` = 1-bit Bayer variant). The pointer throws ripples and, around it, the field splits chromatically and burns orange. `src/scripts/heroText.ts` applies a lighter version of that aberration to the headline letters. No lens and no 3D object in the hero (user, 2026-12-10).
 - `src/components/Loader.astro` + `src/scripts/loader.ts` — loading screen on every page: the brand isotype (parsed from `public/brand/vertigo_isotipo-oscuro_v01.svg`) assembling in a loop (diagonals fall as a dither gradient → orange burst → dot thrown out → V + dot) inside a progress ring. Real progress (DOM, fonts, load, hero first frame) with a minimum time; 10 s safety; no JS = no loader. Review mode: `?cargador=demo` (never leaves).
 - `src/scripts/cardTilt.ts` + `components/Work.astro` — work cards as holograms, after the crt-room HoloCard in the Vértigo palette: 4:5 cards with air between them, volume (3 glass plates), bloom, moving glare, scanlines, light flicker, idle drift, tilt toward the mouse (8°/6°, gentler than the CRT), projector light underneath; orange border on hover; tap / click / Enter flips to the back (summary, tags, «Ver el caso»). Hidden face is `inert`.
-- `src/islands/blockouts.tsx` — PLACEHOLDER grey models (camera, computer, console) until the user's GLBs exist.
+- `src/islands/blockouts.tsx` — PLACEHOLDER primitive models (camera, computer, console) until the user's GLBs exist. `PerspectivasScene.tsx` draws them through an ASCII pass (same glyphs and cell as the hero, sketch lines at silhouettes/creases, orange on hover) so they read as deliberate sketches (user, 2026-12-11). Shared glyph atlas + token helpers: `src/islands/ascii.ts`.
+- `src/components/Header.astro` — desktop nav; on phones a native `popover` menu (no JS to open/close).
+- Content: a case with `oculto: true` is left out of the cards, its page and the sitemap (Diseño gráfico, until the user supplies pieces). Card images are WebP in `public/projects/` (the jpg/png stay for the crt-room universe).
+- `src/pages/sitemap.xml.ts` (generated from the routes), `src/pages/404.astro`, share image `public/brand/vertigo_og_v01.png` (a frame of the real hero at 1200×630; re-capture it if the hero copy changes).
 - `src/universes/<name>/` — one folder per universe, with its own design system. Never import showcase code from a universe or vice versa.
 - `src/pages/perspectivas/<name>.astro` — the page that mounts a universe.
 - `docs/<universe>/` — that universe's own docs.
@@ -34,6 +37,10 @@ Two levels in one site:
 - References: basement.studio (structure: black, huge headline, 1 px grids) + buttermax.net (work shown as touchable 3D objects). Differentiated with Bayer dither / ASCII and pointer chromatic aberration. The glass lens is NOT used on the portfolio (user, 2026-12-10).
 - Type: Geist (logo, H1-H3) + Office Code Pro (text, labels, figures; self-hosted OTF in `public/fonts/`, replaced Terminal Grotesque on 2026-12-10). Page ground: the moodboard dot grid (`--fondo`, fixed, 24 px pitch); opaque cells use `background: var(--fondo)` so the grid stays continuous.
 - No AI-generated art. Effects are procedural (CSS, SVG, canvas, GLSL).
+
+## Dev notes
+- If islands fail with "Failed to fetch dynamically imported module", Vite re-optimized deps mid-session: every bare import used by islands/scripts must be in `optimizeDeps.include` (astro.config.mjs); restart with `pnpm dev --force` and hard-reload the tab.
+- The `THREE.Clock` deprecation warning comes from @react-three/fiber 9.6 itself, not from our code.
 
 ## Rules
 - Check every showcase change at 390 / 768 / 1280 px.

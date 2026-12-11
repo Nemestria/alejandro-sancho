@@ -20,6 +20,8 @@ export const ui = {
     en: 'Vértigo (Alejandro Sancho) portfolio: 3D, web and design, and how I make them.',
     ca: 'Portfolio de Vértigo (Alejandro Sancho): 3D, web i disseny, i com ho faig.',
   },
+  menu: { es: 'Menú', en: 'Menu', ca: 'Menú' },
+  close: { es: 'Cerrar', en: 'Close', ca: 'Tanca' },
   skip: { es: 'Saltar al contenido', en: 'Skip to content', ca: 'Salta al contingut' },
   loading: { es: 'Cargando', en: 'Loading', ca: 'Carregant' },
   nav: {
@@ -82,6 +84,12 @@ export const ui = {
   contact: {
     kicker: { es: '07 · Contacto', en: '07 · Contact', ca: '07 · Contacte' },
     title: { es: '¿Hablamos?', en: 'Shall we talk?', ca: 'En parlem?' },
+  },
+  notFound: {
+    kicker: { es: 'Error 404', en: 'Error 404', ca: 'Error 404' },
+    title: { es: 'Aquí no hay suelo.', en: 'No floor here.', ca: 'Aquí no hi ha terra.' },
+    lead: { es: 'Esta página no existe o se ha movido.', en: 'This page does not exist or has moved.', ca: 'Aquesta pàgina no existeix o s’ha mogut.' },
+    back: { es: 'Volver al inicio', en: 'Back to home', ca: 'Torna a l’inici' },
   },
   footer: {
     draft: { es: 'Web en construcción', en: 'Website under construction', ca: 'Web en construcció' },
@@ -166,7 +174,7 @@ export const perspectivas: { id: string; name: string; object: T; href?: string;
 
 export const links = [
   { label: 'Instagram', href: 'https://www.instagram.com/soyvertigo/' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/' }, // TODO: user's profile URL
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/environment-artist/' },
   { label: 'ArtStation', href: 'https://www.artstation.com/artwork/QKvAE8' },
   { label: 'GitHub', href: 'https://github.com/Nemestria' },
 ];

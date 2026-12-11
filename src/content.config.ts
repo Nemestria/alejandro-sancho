@@ -13,6 +13,8 @@ const trabajo = defineCollection({
     tags: z.array(z.string()),
     img: z.string().optional(),
     url: z.string().url().optional(),
+    // Hidden from the site (card and case page) until it has real material.
+    oculto: z.boolean().default(false),
     resumen: tri,
   }),
 });

@@ -14,6 +14,15 @@ export default defineConfig({
     envPrefix: ['PUBLIC_', 'VITE_'],
     // Pre-bundle the 3D stack up front: islands import it lazily, and without this the dev
     // server can serve a stale optimized copy of three (504 'Outdated Optimize Dep').
-    optimizeDeps: { include: ['three', '@react-three/fiber', '@react-three/drei'] },
+    // React and the island runtime too: when Vite discovered them late it re-optimized
+    // mid-session and every island failed to hydrate ('Failed to fetch dynamically imported module').
+    optimizeDeps: {
+      include: [
+        'react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime',
+        'three', '@react-three/fiber', '@react-three/drei', 'gsap', 'gsap/ScrollTrigger', 'lenis',
+      ],
+    },
   },
+  // The dev toolbar covers the bottom of the page; dev should look like production.
+  devToolbar: { enabled: false },
 });

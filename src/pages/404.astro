@@ -1,0 +1,24 @@
+---
+// 404 in the brand: same header, the huge headline of the hero and one way back.
+// Spanish (the default language); Vercel serves this file for any unknown route.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import { ui, homeHref } from '../i18n/ui';
+const lang = 'es';
+const t = ui.notFound;
+---
+<Base lang={lang} title={`404 · VERTIGO`} description={t.lead[lang]} path="/404/">
+  <meta slot="head" name="robots" content="noindex" />
+  <Header lang={lang} />
+  <main id="main" class="wrap nf">
+    <p class="label">{t.kicker[lang]}</p>
+    <h1 class="h1">{t.title[lang]}</h1>
+    <p class="lead muted">{t.lead[lang]}</p>
+    <p><a class="label go" href={homeHref(lang)}>← {t.back[lang]}</a></p>
+  </main>
+</Base>
+
+<style>
+  .nf { min-height: 100dvh; display: grid; align-content: center; gap: var(--s-5); padding-block: var(--s-9); }
+  .go { color: var(--c-texto); text-decoration: none; border-bottom: var(--filete) solid var(--c-senal); padding-bottom: var(--s-1); }
+</style>

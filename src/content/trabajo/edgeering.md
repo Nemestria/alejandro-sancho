@@ -3,7 +3,7 @@ title: Edgeering
 orden: 1
 disciplina: web
 tags: [Web, Three.js, Design system]
-img: /projects/edgeering.jpg
+img: /projects/edgeering.webp
 url: https://www.edgeering.com
 resumen:
   es: Web de producto con Three.js vanilla. Arquitectura, design system y modelos comprimidos con Draco; unas 12 semanas de trabajo.

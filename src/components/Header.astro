@@ -25,8 +25,30 @@ const nav = [
         <li><a class="label" href={homeHref(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l}</a></li>
       ))}
     </ul>
+    <!-- Phones: the section links live in a native popover (no JS needed to open/close;
+         Esc and a tap outside close it). Numbered like the section kickers (02 · Trabajo…). -->
+    <button type="button" class="label menu-btn" popovertarget="menu" aria-controls="menu">{ui.menu[lang]}</button>
+  </div>
+  <div id="menu" class="menu" popover>
+    <div class="wrap menu-top">
+      <span class="label">{ui.menu[lang]}</span>
+      <button type="button" class="label menu-btn is-close" popovertarget="menu" popovertargetaction="hide">{ui.close[lang]} ✕</button>
+    </div>
+    <nav class="wrap" aria-label="Principal (móvil)">
+      <ol class="menu-list">
+        {nav.map(([id, label], i) => (
+          <li><a class="h2" href={`${home}#${id}`} data-menu-link><span class="label idx">{String(i + 2).padStart(2, '0')}</span>{label}</a></li>
+        ))}
+      </ol>
+    </nav>
   </div>
 </header>
+
+<script>
+  // Close the menu when a link is followed (anchors on the same page don't dismiss a popover).
+  const menu = document.getElementById('menu');
+  menu?.querySelectorAll('[data-menu-link]').forEach((a) => a.addEventListener('click', () => menu.hidePopover()));
+</script>
 
 <style>
   .header { position: fixed; inset: 0 0 auto; z-index: var(--z-cabecera); border-bottom: var(--filete) solid var(--c-linea); background: color-mix(in oklab, var(--c-fondo) 82%, transparent); backdrop-filter: blur(8px); }
@@ -38,8 +60,27 @@ const nav = [
   .nav a, .langs a { text-decoration: none; transition: color var(--t-rapido) var(--ease); }
   .nav a:hover, .langs a:hover { color: var(--c-texto); }
   .langs a[aria-current] { color: var(--c-texto); }
+
+  /* 44 px min touch target (WCAG 2.5.5), drawn as a 1 px outlined chip like the work filters. */
+  .menu-btn { min-height: 44px; padding: 0 var(--s-3); background: none; color: var(--c-texto); border: var(--filete) solid var(--c-linea); cursor: pointer; }
+  .menu-btn:hover, .menu-btn:focus-visible { border-color: var(--c-texto); }
+
+  .menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: var(--fondo, var(--c-fondo)); color: var(--c-texto); z-index: var(--z-menu); }
+  .menu::backdrop { background: var(--c-fondo); }
+  .menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--s-8); border-bottom: var(--filete) solid var(--c-linea); }
+  .menu-list { list-style: none; margin: 0; padding: var(--s-7) 0 0; display: grid; }
+  .menu-list li { border-bottom: var(--filete) solid var(--c-linea); }
+  .menu-list a { display: flex; align-items: baseline; gap: var(--s-4); padding: var(--s-5) 0; text-decoration: none; color: var(--c-texto); }
+  .menu-list a:hover .idx, .menu-list a:focus-visible .idx { color: var(--c-senal); }
+  .idx { min-width: 2ch; }
+  /* Entrance: a short slide, the same ease as the rest of the site. */
+  .menu:popover-open { animation: menu-in var(--t-medio) var(--ease); }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
+
   @media (min-width: 768px) {
     .nav { display: flex; }
     .langs { margin-left: var(--s-6); }
+    .menu-btn:not(.is-close), .menu { display: none; }
   }
 </style>
