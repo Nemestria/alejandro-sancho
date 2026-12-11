@@ -5,9 +5,11 @@ import ToolIcon from './ToolIcon.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const cases = (await getCollection('trabajo', (c) => !c.data.oculto)).sort((a, b) => a.data.orden - b.data.orden);
-const filters = [
+// Only disciplines that have a visible case get a filter (a hidden case must not leave an empty one).
+const present = new Set(cases.map((c) => c.data.disciplina));
+const filters = ([
   ['todo', ui.work.all[lang]], ['3d', '3D'], ['web', 'Web'], ['diseno', lang === 'en' ? 'Design' : lang === 'ca' ? 'Disseny' : 'Diseño'],
-] as const;
+] as const).filter(([id]) => id === 'todo' || present.has(id));
 ---
 <section id="trabajo" class="section" aria-labelledby="work-title">
   <div class="wrap">
