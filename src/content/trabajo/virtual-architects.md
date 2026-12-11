@@ -3,7 +3,7 @@ title: Proyecto final · Virtual Architects
 orden: 2
 disciplina: 3d
 tags: [3D, Environment, UE5]
-img: /projects/artstation.webp
+img: /projects/victorian-street.webp
 url: https://www.artstation.com/artwork/QKvAE8
 resumen:
   es: Proyecto final del máster de Prop & Environment Art, con workflow de industria.
